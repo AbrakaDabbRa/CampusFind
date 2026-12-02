@@ -1,15 +1,8 @@
-/* ---------- 1. SETTINGS ---------- */
 
-// Student emails use @my.xu.edu.ph, staff/admin use @xu.edu.ph
 var EMAIL_DOMAINS = ["@my.xu.edu.ph", "@xu.edu.ph"];
 
 var authBusy = false;
 
-
-/* ---------- 2. VALIDATION ---------- */
-
-// Accepts name@my.xu.edu.ph and name@xu.edu.ph only.
-// Rejects "@xu.edu.ph" alone, "a@b@xu.edu.ph", other domains.
 function isSchoolEmail(email) {
     email = String(email || "").trim().toLowerCase();
 
@@ -47,9 +40,6 @@ function authMessage(error) {
     return messages[error && error.code] ||
         "Something went wrong. Please try again.";
 }
-
-
-/* ---------- 3. SCREENS ---------- */
 
 function vLogin() {
     return `
@@ -108,8 +98,6 @@ function vLogin() {
     `;
 }
 
-/*Registration / login functions*/
-
 async function doAuth() {
     if (authBusy) return;
 
@@ -147,8 +135,6 @@ async function doAuth() {
 
     try {
         if (S.reg) {
-            // The profile document is created in loadSession(),
-            // which reads this name.
             S.pendingName = name;
 
             var credential =
@@ -157,7 +143,7 @@ async function doAuth() {
             try {
                 await credential.user.updateProfile({ displayName: name });
             } catch (profileError) {
-                // Not fatal: loadSession() falls back to S.pendingName
+               
                 console.error("Profile update error:", profileError);
             }
 
@@ -203,12 +189,9 @@ async function resetPassword() {
         }
     }
 
-    // Same message whether or not the account exists
+  
     toast("If an account exists, a reset link was sent.");
 }
-
-
-/* LOG OUT feature */
 
 async function logout() {
     try {
@@ -222,11 +205,9 @@ async function logout() {
 }
 
 
-/* ---------- 7. SESSION (runs after every login) ---------- */
 
 async function loadSession(firebaseUser) {
     try {
-        //Firebase accepts any new email made so this is to check the XU email requirements
         if (!isSchoolEmail(firebaseUser.email)) {
         await auth.signOut();
         alert("Only school email accounts can use CampusFind.");
