@@ -1,5 +1,3 @@
-//Firebase Configuration 
-
 const firebaseConfig = {
     apiKey: "AIzaSyDufNV9vfsItdh0Wb_O1gHlyadPBmm8GqY",
     authDomain: "campusfind-c85b2.firebaseapp.com",
@@ -19,7 +17,6 @@ const serverTime = () =>
     firebase.firestore.FieldValue.serverTimestamp();
 
 
-// Application Constants:
 var CATS = [
     "IDs & Cards", "Wallets & Bags", "Electronics","Calculators & School Supplies", "Clothing", "Keys", "Others"
 ];
@@ -38,7 +35,6 @@ var AUTH = [
 var EMAIL_DOMAIN = "@xu.edu.ph";
 
 
-//Fire store data
 
 var db = {
     reports: [],
@@ -49,7 +45,6 @@ var unsubscribeReports = null;
 var unsubscribeClaims = null;
 
 
-//Application State
 
 var S = {
     user: null,
@@ -70,7 +65,6 @@ var S = {
 
 var draft = {};
 
-//Helper Functions 
 function $(id) {
     return document.getElementById(id);
 }
@@ -112,16 +106,11 @@ function rep(id) {
     });
 }
 
-// Only admins and the person who posted a report can read its
-// description. Everyone else must describe the item themselves when
-// claiming it, so people can't just copy the details.
 function canSeeDesc(r) {
     return !!S.user &&
         (S.user.admin === true || r.ownerUid === S.user.uid);
 }
 
-// Photos follow the same rule as descriptions: only admins and the
-// person who posted the report can see the photo.
 function canSeePhoto(r) {
     return canSeeDesc(r);
 }
@@ -193,9 +182,6 @@ function setNav(view) {
     draw();
 }
 
-
-//Firestore realtime listeners during usage
-
 function stopDataListeners() {
     if (unsubscribeReports) {
         unsubscribeReports();
@@ -214,7 +200,6 @@ function stopDataListeners() {
 function startDataListeners() {
     stopDataListeners();
 
-    // Reports 
     unsubscribeReports = firestore
         .collection("reports")
         .orderBy("createdAt", "desc")
@@ -236,9 +221,6 @@ function startDataListeners() {
         toast("Unable to load reports. Check Firestore permissions.");
         });
 
-
-    // CLAIMS (admins see all; students only their own report,)
-    // claim details are never downloaded by other users(So that they wont be randomly be claimed by other users)
     var claimsQuery = S.user && S.user.admin
         ? firestore.collection("claims")
         : firestore.collection("claims")
@@ -264,13 +246,6 @@ function startDataListeners() {
         });
 }
 
-
-//Firebase authentication moved to Auth.js File
-
-//Log in and registration now moved to Auth.js File
-
-
-//Reports and feed on main page-----/
 function card(r) {
     return `
         <div class="card item" onclick="go('detail','${esc(r.id)}')">
@@ -318,8 +293,6 @@ function vFeed() {
 
         var q = S.q.toLowerCase();
 
-        // Hidden descriptions must not be searchable either
-        //Newly added feature
         return !q ||
             (r.title + " " + (canSeeDesc(r) ? r.desc : "") + " " + r.place)
             .toLowerCase()
@@ -365,9 +338,6 @@ function vFeed() {
         }
     `;
 }
-
-
-//Item detais and matching descriptions/cat/type
 
 function vDetail() {
     var r = rep(S.sel);
@@ -517,8 +487,6 @@ function vDetail() {
     return h;
 }
 
-
-//Claims submission -------/
 function vClaim() {
     var r = rep(S.sel);
 
@@ -613,10 +581,6 @@ async function sendClaim(id) {
             "Unable to submit claim. Please try again.";
     }
 }
-
-
-//Report creation------/
-
 
 function vPost() {
     var f = S.ptype === "found";
@@ -859,8 +823,6 @@ async function sendReport() {
 }
 
 
-//User Activity
-
 function vMine() {
     var rs = db.reports.filter(function(r) {
         return r.ownerUid === S.user.uid;
@@ -913,8 +875,6 @@ function vMine() {
     `;
 }
 
-
-//Admin Dashboard
 
 function vAdmin() {
     var pr = db.reports.filter(function(r) {
@@ -1170,8 +1130,6 @@ function vAdmin() {
     return h;
 }
 
-
-//Admin: record which local authority has the item
 
 async function setSubmittedTo(id) {
     var r = rep(id);
@@ -1451,11 +1409,6 @@ function draw(keepFocus) {
     }
 }
 
-
-// Firebase Auth State Listener now transferred to in auth.js
-
-
-//Event Listeners 
 document.addEventListener("change", function(e) {
     if (S.view === "post") {
         keep();
@@ -1469,7 +1422,6 @@ document.addEventListener("input", function(e) {
 });
 
 document.addEventListener("deviceready", function() {
-    // Cordova device initialization can be added here.
 }, false);
 
 
